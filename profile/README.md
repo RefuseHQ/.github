@@ -21,10 +21,10 @@ refuse: blocked — CVE-2019-10744 (high)
 
 ## What we ship
 
-| Project | What it is | Status |
-| --- | --- | --- |
-| **[`refuse-cli`](https://github.com/RefuseHQ/refuse-cli)** | PATH shim that wraps `npm`, `pnpm`, `yarn`, `pip`, `cargo`, `gem`, `bun`, `go` — refuses to install packages with known CVEs. Also a [Claude Code](https://www.anthropic.com/claude-code) PreToolUse hook. | Alpha |
-| **[`refuse`](https://github.com/RefuseHQ/refuse)** | Self-hostable HTTP server (Hono + SQLite) that ingests OSV, CISA KEV, FIRST EPSS, GHSA, deps.dev, Wolfi and answers `/api/v1/check/*`. Ships as `ghcr.io/refusehq/refuse`. | Alpha |
+| Project | What it is |
+| --- | --- |
+| **[`refuse-cli`](https://github.com/RefuseHQ/refuse-cli)** | PATH shim that wraps `npm`, `pnpm`, `yarn`, `pip`, `cargo`, `gem`, `bun`, `go` — refuses to install packages with known CVEs. Also a [Claude Code](https://www.anthropic.com/claude-code) PreToolUse hook. |
+| **[`refuse`](https://github.com/RefuseHQ/refuse)** | Self-hostable HTTP server (Hono + SQLite) that ingests OSV, CISA KEV, FIRST EPSS, GHSA, deps.dev, Wolfi and answers `/api/v1/check/*`. Ships as `ghcr.io/refusehq/refuse`. |
 
 The CLI talks to the server. Both are Apache-2.0. A hosted variant lives at [refuse.dev](https://refuse.dev) for teams that don't want to run their own backend.
 
