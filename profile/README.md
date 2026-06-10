@@ -25,27 +25,22 @@ refuse: blocked — CVE-2019-10744 (high)
 | --- | --- | --- |
 | **[`refuse-cli`](https://github.com/RefuseHQ/refuse-cli)** | PATH shim that wraps `npm`, `pnpm`, `yarn`, `pip`, `cargo`, `gem`, `bun`, `go` — refuses to install packages with known CVEs. Also a [Claude Code](https://www.anthropic.com/claude-code) PreToolUse hook. | Alpha |
 | **[`refuse`](https://github.com/RefuseHQ/refuse)** | Self-hostable HTTP server (Hono + SQLite) that ingests OSV, CISA KEV, FIRST EPSS, GHSA, deps.dev, Wolfi and answers `/api/v1/check/*`. Ships as `ghcr.io/refusehq/refuse`. | Alpha |
-| **[`homebrew-tap`](https://github.com/RefuseHQ/homebrew-tap)** | Homebrew tap. `brew install refusehq/tap/refuse`. | Tracks every `refuse-cli` release |
 
 The CLI talks to the server. Both are Apache-2.0. A hosted variant lives at [refuse.dev](https://refuse.dev) for teams that don't want to run their own backend.
 
 ---
 
-## Install in 30 seconds
+## Install
 
-**macOS**
+Open-source. Apache-2.0 in both the CLI and the server. Pick any platform:
 
-```sh
-brew install refusehq/tap/refuse
-```
-
-**Linux**
+**macOS / Linux** (sha256-verified binary)
 
 ```sh
 curl -sSL https://raw.githubusercontent.com/RefuseHQ/refuse-cli/main/scripts/install.sh | sh
 ```
 
-**Windows (PowerShell)**
+**Windows (PowerShell)** (sha256-verified binary)
 
 ```powershell
 irm https://raw.githubusercontent.com/RefuseHQ/refuse-cli/main/scripts/install.ps1 | iex
@@ -57,10 +52,10 @@ irm https://raw.githubusercontent.com/RefuseHQ/refuse-cli/main/scripts/install.p
 go install github.com/RefuseHQ/refuse-cli/cmd/refuse@latest
 ```
 
-Then:
+Then point the CLI at a backend. Either [self-host](#self-hosting) the server (next section, single Docker container, no signup) or use the hosted edition:
 
 ```sh
-refuse init           # point at a server, paste an API key
+refuse init           # interactive: server URL + API key
 refuse install        # drop shims into ~/.refuse/bin
 npm install express   # routed through the gate transparently
 ```
@@ -79,21 +74,27 @@ The server is the slow, careful part — pulling vulnerability feeds, computing 
 
 ## Self-hosting
 
-The whole server is one container, zero external services, embedded SQLite:
+The whole server is one container, zero external services, embedded SQLite. Persistent `/data` volume keeps the vulnerability DB across restarts so first-boot bootstrap (~3 min) only happens once.
 
 ```sh
-docker run --rm -p 8080:8080 ghcr.io/refusehq/refuse:latest
+# 1. Run the server with persistent storage
+docker run -d --name refuse -p 8080:8080 \
+  -v refuse-data:/data \
+  ghcr.io/refusehq/refuse:latest
+
+# 2. Wait for it to seed (OSV bulk + KEV + EPSS + GHSA + Wolfi, ~3 min cold)
+curl http://localhost:8080/readyz   # returns 503 → 200 when ready
+
+# 3. Point the CLI at it and install shims
 refuse config set server_url http://localhost:8080
+refuse install
+npm install express                  # gated by your local server
 ```
 
-See [`refuse/docs/self-hosting.md`](https://github.com/RefuseHQ/refuse/blob/main/docs/self-hosting.md) for the production walkthrough (persistent volume, API-key lockdown, GHSA token).
+See [`refuse/docs/self-hosting.md`](https://github.com/RefuseHQ/refuse/blob/main/docs/self-hosting.md) for the production walkthrough (volume backups, API-key lockdown, GHSA token).
 
 ---
 
 ## Contributing
 
 PRs welcome — particularly for new package managers, new agent hooks, and new ingestion sources. Each repo has its own [`CONTRIBUTING.md`](https://github.com/RefuseHQ/refuse-cli/blob/main/CONTRIBUTING.md). Bugs and feature ideas go in the relevant repo's issues; security reports go through GitHub private vulnerability reporting (see each repo's `SECURITY.md`).
-
----
-
-<sub>Built by [@gok03](https://github.com/gok03). License: Apache-2.0.</sub>
